@@ -305,11 +305,15 @@
       </div>
 
       <div class="entry">
-        <div class="entry-head"><span class="name">IRSA</span><span class="meta mono"><span class="en">Dec 2025 – May 2026</span><span class="es">dic 2025 – may 2026</span></span></div>
-        <div class="role"><span class="en">Freelance automation developer</span><span class="es">Desarrollador de automatizaciones freelance</span></div>
-        <p class="en">Built an automation that replies to Google Maps reviews following the brand's guidelines, in use across IRSA shopping malls. At Patio Bullrich alone it handles <strong>about 50 reviews a week</strong>, an estimated <strong>10 hours of staff time saved per month</strong>.</p>
-        <p class="es">Armé una automatización que responde reseñas de Google Maps siguiendo los lineamientos de la marca, en uso en los shoppings de IRSA. Solo en Patio Bullrich maneja <strong>unas 50 reseñas por semana</strong>, unas <strong>10 horas de trabajo ahorradas por mes</strong>.</p>
+        <div class="entry-head"><span class="name"><span class="en">Independent</span><span class="es">Independiente</span></span><span class="meta mono"><span class="en">Dec 2025 – now</span><span class="es">dic 2025 – hoy</span></span></div>
+        <div class="role"><span class="en">Automation developer · unpaid tools built for small teams</span><span class="es">Desarrollador de automatizaciones · herramientas sin cargo para equipos chicos</span></div>
+        <p class="en"><strong>Google Maps review replies.</strong> An automation that replies to reviews following the brand's guidelines, adopted across IRSA shopping malls. At Patio Bullrich alone it handles <strong>about 50 reviews a week</strong>, an estimated <strong>10 hours of staff time saved per month</strong>.</p>
+        <p class="es"><strong>Respuestas a reseñas de Google Maps.</strong> Una automatización que responde reseñas siguiendo los lineamientos de la marca, adoptada en los shoppings de IRSA. Solo en Patio Bullrich maneja <strong>unas 50 reseñas por semana</strong>, unas <strong>10 horas de trabajo ahorradas por mes</strong>.</p>
         <div class="stack">Make · LLMs · Google Maps</div>
+        <p class="en"><strong>Delivery-note finder.</strong> Finds scanned delivery notes by number for a 3-person accounting team that cross-checks them when entering invoices: <strong>~45,000 a year</strong>, saved under file names unrelated to their numbers. OCR runs locally because the documents are confidential. It re-reads the number area digits-only and votes between readings, flags doubtful reads instead of guessing, and turns a list of numbers into an Excel report. It saves hours on every cross-check.</p>
+        <p class="es"><strong>Buscador de remitos.</strong> Encuentra remitos escaneados por número para un equipo contable de 3 personas que los cruza al cargar facturas: <strong>unos 45.000 por año</strong>, guardados con nombres que no tienen nada que ver con su número. El OCR corre local porque los documentos son confidenciales. Relee la zona del número solo con dígitos y vota entre lecturas, marca las lecturas dudosas en vez de adivinar y convierte una lista de números en un reporte de Excel. Ahorra horas en cada cruce.</p>
+        <div class="stack">Python · Tesseract · SQLite · PyMuPDF · openpyxl</div>
+        <div class="links"><a class="u" href="https://github.com/aviollaz/buscador-remitos-ocr" target="_blank" rel="noopener"><span class="en">code</span><span class="es">código</span> ↗</a></div>
       </div>
 
     </div>
@@ -335,14 +339,6 @@
         <p class="es">Busca código inyectado en los catálogos de tiendas online. Lo construí después del hallazgo del skimmer y lo corrí sobre <strong>más de 318.000 productos de 35 tiendas argentinas</strong>. Encontró un XSS almacenado en un producto del marketplace de un banco, que le reporté al banco.</p>
         <div class="stack">Go · PostgreSQL · GitHub Actions</div>
         <div class="links"><a class="u" href="https://github.com/aviollaz/skimwatch" target="_blank" rel="noopener"><span class="en">code</span><span class="es">código</span> ↗</a></div>
-      </div>
-
-      <div class="entry">
-        <div class="entry-head"><span class="name"><span class="en">Delivery-note finder</span><span class="es">Buscador de remitos</span></span><span class="meta mono">automation · ocr</span></div>
-        <p class="en">Finds scanned delivery notes by number for an accounting team that cross-checks them when entering invoices: <strong>~45,000 a year</strong>, saved under file names unrelated to their numbers. OCR runs locally because the documents are confidential. It re-reads the number area digits-only and votes between readings, flags doubtful reads instead of guessing, and turns a list of numbers into an Excel report. Used by <strong>3 people</strong>, it saves hours on every cross-check.</p>
-        <p class="es">Encuentra remitos escaneados por número para un equipo contable que los cruza al cargar facturas: <strong>unos 45.000 por año</strong>, guardados con nombres que no tienen nada que ver con su número. El OCR corre local porque los documentos son confidenciales. Relee la zona del número solo con dígitos y vota entre lecturas, marca las lecturas dudosas en vez de adivinar y convierte una lista de números en un reporte de Excel. Lo usan <strong>3 personas</strong> y ahorra horas en cada cruce.</p>
-        <div class="stack">Python · Tesseract · SQLite · PyMuPDF · openpyxl</div>
-        <div class="links"><a class="u" href="https://github.com/aviollaz/buscador-remitos-ocr" target="_blank" rel="noopener"><span class="en">code</span><span class="es">código</span> ↗</a></div>
       </div>
 
       <div class="entry">
@@ -494,7 +490,8 @@
   const lang = () => document.documentElement.dataset.lang === 'es' ? 'es' : 'en';
   const S = () => STR[lang()];
 
-  // Hold-to-download CV
+  // Hold-to-download CV, in the page's current language
+  const cvFile = () => lang() === 'es' ? 'Andre_Viollaz_CV_ES.pdf' : 'Andre_Viollaz_CV.pdf';
   (() => {
     const btn = document.getElementById('cvBtn'), tip = document.getElementById('cvTip');
     const HOLD = 1000; let timer = null, resetT = null;
@@ -506,7 +503,7 @@
       timer = setTimeout(() => {
         timer = null; btn.classList.remove('holding'); btn.classList.add('done');
         tip.textContent = S().dl;
-        const a = document.createElement('a'); a.href = btn.getAttribute('href'); a.download = 'Andre_Viollaz_CV.pdf';
+        const a = document.createElement('a'); a.href = cvFile(); a.download = cvFile();
         document.body.appendChild(a); a.click(); a.remove();
         if (navigator.vibrate) navigator.vibrate(30);
         resetT = setTimeout(() => { btn.classList.remove('done'); tip.textContent = S().hold; }, 1800);
@@ -523,7 +520,7 @@
     btn.addEventListener('keydown', start);
     btn.addEventListener('keyup', cancel);
     btn.addEventListener('blur', cancel);
-    const sync = () => { if (!btn.classList.contains('holding') && !btn.classList.contains('done')) tip.textContent = S().hold; };
+    const sync = () => { btn.setAttribute('href', cvFile()); if (!btn.classList.contains('holding') && !btn.classList.contains('done')) tip.textContent = S().hold; };
     sync(); addEventListener('langchange', sync);
   })();
 

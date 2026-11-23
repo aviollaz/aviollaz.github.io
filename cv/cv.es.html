@@ -1,0 +1,119 @@
+<!doctype html>
+<!-- Source for Andre_Viollaz_CV_ES.pdf (Spanish version of cv.html; keep both in sync). Rebuild the PDFs with: node cv/build.js -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>André Viollaz · CV</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Liberation Sans", Arial, Helvetica, sans-serif; font-size: 9pt; line-height: 1.25; color: #111; padding: 10mm 14mm 6mm; }
+  a { color: inherit; text-decoration: none; }
+  h1 { font-size: 21pt; line-height: 1.1; }
+  .contact { margin-top: 3pt; font-size: 8.8pt; }
+  h2 { font-size: 10.6pt; letter-spacing: .06em; text-transform: uppercase; border-bottom: .8pt solid #111; padding-bottom: 1.5pt; margin: 7pt 0 3.5pt; }
+  .item { margin-bottom: 3pt; }
+  .row { display: flex; justify-content: space-between; gap: 12pt; }
+  .row b { font-weight: 700; }
+  .sub { font-style: italic; }
+  ul { margin: 1.5pt 0 0 13pt; }
+  li { margin-bottom: .5pt; }
+  .skills p { margin-bottom: 1pt; }
+</style>
+</head>
+<body>
+  <h1>André Viollaz</h1>
+  <div class="contact">Buenos Aires, Argentina | fviollaz@dc.uba.ar | linkedin.com/in/andre-viollaz | github.com/aviollaz | aviollaz.github.io</div>
+
+  <h2>Perfil</h2>
+  <p>Estudiante de Computación en la UBA; construyo herramientas de backend, datos y seguridad. Encontré y reporté un skimmer de tarjetas en las tiendas online de Jumbo, Disco y Vea. Experiencia en FastAPI, pipelines de datos y evaluación de LLMs.</p>
+
+  <h2>Experiencia</h2>
+  <div class="item">
+    <div class="row"><b>Evaluador de IA y QA</b><b>may 2026 – actualidad</b></div>
+    <div class="row sub"><span>Outlier AI</span><span>Remoto</span></div>
+    <ul>
+      <li>Escribo prompts en los que fallan los modelos más avanzados y respuestas corregidas para entrenarlos.</li>
+      <li>Reviso entregas de otros evaluadores; armo entornos Docker para pruebas reproducibles de modelos.</li>
+    </ul>
+  </div>
+  <div class="item">
+    <div class="row"><b>Desarrollador de Automatizaciones Independiente</b><b>dic 2025 – actualidad</b></div>
+    <div class="row sub"><span>Herramientas sin cargo para equipos chicos, para eliminar trabajo manual</span><span>Remoto</span></div>
+    <ul>
+      <li>Automatización con Make + LLM que responde reseñas de Google Maps según los lineamientos de la marca, adoptada en los shoppings de IRSA. Solo en Patio Bullrich maneja ~50 reseñas por semana: ~10 horas ahorradas por mes.</li>
+      <li>Buscador con OCR sin conexión (Python, Tesseract, SQLite) sobre ~45.000 remitos confidenciales por año para un equipo contable de 3 personas; ahorra horas en cada cruce con facturas. github.com/aviollaz/buscador-remitos-ocr</li>
+    </ul>
+  </div>
+
+  <h2>Investigación en seguridad</h2>
+  <div class="item">
+    <div class="row"><b>Skimmer de tarjetas en las tiendas online de Cencosud Argentina</b><b>oct 2026</b></div>
+    <ul>
+      <li>Encontré JavaScript ofuscado que robaba tarjetas en productos de Jumbo, Disco y Vea al scrapear para SmartCart.</li>
+      <li>Lo reporté a Cencosud y a la unidad nacional de ciberseguridad; re-escaneé hasta que lo quitaron. Cubierto por Dark News.</li>
+    </ul>
+  </div>
+  <div class="item">
+    <div class="row"><b>Skimwatch – Escáner de código inyectado</b><b>Go, PostgreSQL, GitHub Actions</b></div>
+    <ul>
+      <li>Crawler en Go para código inyectado: escaneé pasivamente más de 318.000 productos de 35 tiendas VTEX argentinas.</li>
+      <li>Encontré y reporté un XSS almacenado en el marketplace de un banco (nov 2026); todas las tiendas renderizan el HTML de las descripciones sin filtrar y casi ninguna envía CSP.</li>
+    </ul>
+  </div>
+
+  <h2>Proyectos</h2>
+  <div class="item">
+    <div class="row"><b>SmartCart – Optimizador de carrito de supermercado</b><b>Python, FastAPI, PostgreSQL, OR-Tools, React</b></div>
+    <ul>
+      <li>Reparte un carrito entre Coto, Día, Carrefour y Vea al menor costo; un modelo CP-SAT contempla promos, descuentos bancarios, envíos y mínimos.</li>
+      <li>Scrapers nocturnos en GitHub Actions; matching de productos por código de barras y pgvector; FastAPI en Cloud Run, React en Vercel; más de 540 tests. Online en smart-cart-rouge.vercel.app.</li>
+    </ul>
+  </div>
+  <div class="item">
+    <div class="row"><b>Kernel de sistema operativo x86</b><b>C, x86 Assembly</b></div>
+    <ul>
+      <li>Kernel de 32 bits: modo protegido, interrupciones, paginación por tarea bajo demanda, syscalls y scheduler preemptivo con 4 tareas.</li>
+    </ul>
+  </div>
+  <div class="item">
+    <div class="row"><b>Pipeline de scoring crediticio</b><b>Python, XGBoost, Streamlit</b></div>
+    <ul>
+      <li>Predictor de default con XGBoost sobre Home Credit de Kaggle (307.000 solicitudes); detecta el 66% de los morosos en un set de prueba de 61.503. Dashboard en Streamlit.</li>
+    </ul>
+  </div>
+  <div class="item">
+    <div class="row"><b>App de gestión para catering – UBA</b><b>TypeScript, Node.js, PostgreSQL</b></div>
+    <ul>
+      <li>Proyecto de Bases de Datos sobre el framework de la cátedra, al que aporté validación de FK/PK y un refactor de tests (mergeados).</li>
+    </ul>
+  </div>
+
+  <h2>Open source</h2>
+  <div class="item">
+    <div class="row"><b>osu! (ppy/osu) – PR #36027, mergeado</b><b>C#</b></div>
+    <ul>
+      <li>Corregí que los mods elegidos alteraran la velocidad de la música en la cola de quick play.</li>
+    </ul>
+  </div>
+
+  <h2>Educación</h2>
+  <div class="item">
+    <div class="row"><b>Licenciatura en Ciencias de la Computación</b><b>2022 – 2027 (estimado)</b></div>
+    <div class="row sub"><span>Universidad de Buenos Aires</span><span>Buenos Aires, Argentina</span></div>
+    <ul><li>Título intermedio obtenido; ~70% de la carrera aprobada.</li></ul>
+  </div>
+  <div class="item">
+    <div class="row"><span><b>Programa de Data Science (8 meses)</b> · <i>Digital House</i></span><b>2021</b></div>
+  </div>
+
+  <h2>Habilidades</h2>
+  <div class="skills">
+    <p><b>Programación:</b> Python, Go, C, x86 Assembly, SQL, TypeScript, Bash</p>
+    <p><b>Backend y datos:</b> FastAPI, PostgreSQL, pgvector, pandas, NumPy, XGBoost, OR-Tools, Power BI</p>
+    <p><b>Seguridad:</b> seguridad web y del lado del cliente (XSS, scripts inyectados, CSP), divulgación responsable; curso ECI (UBA) de seguridad en comunicaciones (TCP/UDP, TLS, Wi-Fi)</p>
+    <p><b>Herramientas e IA:</b> Git, Docker, Linux, GitHub Actions, Google Cloud Platform, Make; evaluación de LLMs, diseño de prompts, RAG, Ollama</p>
+    <p><b>Idiomas:</b> español (nativo), inglés (C2)</p>
+  </div>
+</body>
+</html>

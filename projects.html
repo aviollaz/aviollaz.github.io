@@ -470,7 +470,8 @@
   const lang = () => document.documentElement.dataset.lang === 'es' ? 'es' : 'en';
   const S = () => STR[lang()];
 
-  // Hold-to-download CV
+  // Hold-to-download CV, in the page's current language
+  const cvFile = () => lang() === 'es' ? 'Andre_Viollaz_CV_ES.pdf' : 'Andre_Viollaz_CV.pdf';
   (() => {
     const btn = document.getElementById('cvBtn'), tip = document.getElementById('cvTip');
     const HOLD = 1000; let timer = null, resetT = null;
@@ -482,7 +483,7 @@
       timer = setTimeout(() => {
         timer = null; btn.classList.remove('holding'); btn.classList.add('done');
         tip.textContent = S().dl;
-        const a = document.createElement('a'); a.href = btn.getAttribute('href'); a.download = 'Andre_Viollaz_CV.pdf';
+        const a = document.createElement('a'); a.href = cvFile(); a.download = cvFile();
         document.body.appendChild(a); a.click(); a.remove();
         if (navigator.vibrate) navigator.vibrate(30);
         resetT = setTimeout(() => { btn.classList.remove('done'); tip.textContent = S().hold; }, 1800);
@@ -499,7 +500,7 @@
     btn.addEventListener('keydown', start);
     btn.addEventListener('keyup', cancel);
     btn.addEventListener('blur', cancel);
-    const sync = () => { if (!btn.classList.contains('holding') && !btn.classList.contains('done')) tip.textContent = S().hold; };
+    const sync = () => { btn.setAttribute('href', cvFile()); if (!btn.classList.contains('holding') && !btn.classList.contains('done')) tip.textContent = S().hold; };
     sync(); addEventListener('langchange', sync);
   })();
 
