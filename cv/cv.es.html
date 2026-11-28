@@ -42,7 +42,7 @@
     <div class="row sub"><span>Herramientas sin cargo para equipos chicos, para eliminar trabajo manual</span><span>Remoto</span></div>
     <ul>
       <li>Automatización con Make + LLM que responde reseñas de Google Maps según los lineamientos de la marca, adoptada en los shoppings de IRSA. Solo en Patio Bullrich maneja ~50 reseñas por semana: ~10 horas ahorradas por mes.</li>
-      <li>Buscador con OCR sin conexión (Python, Tesseract, SQLite) sobre ~45.000 remitos confidenciales por año para un equipo contable de 3 personas; ahorra horas en cada cruce con facturas. github.com/aviollaz/buscador-remitos-ocr</li>
+      <li>Buscador con OCR sin conexión (Python, Tesseract, SQLite) sobre ~45.000 remitos confidenciales por año y sus facturas para un equipo contable de 3 personas; ahorra horas en cada cruce. github.com/aviollaz/buscador-remitos-ocr</li>
     </ul>
   </div>
 
@@ -55,9 +55,9 @@
     </ul>
   </div>
   <div class="item">
-    <div class="row"><b>Skimwatch – Escáner de código inyectado</b><b>Go, PostgreSQL, GitHub Actions</b></div>
+    <div class="row"><b>Skimwatch – Escáner de código inyectado</b><b>Go, chromedp, PostgreSQL, GitHub Actions</b></div>
     <ul>
-      <li>Crawler en Go para código inyectado: escaneé pasivamente más de 318.000 productos de 35 tiendas VTEX argentinas.</li>
+      <li>Escáner nocturno en Go de ataques del lado del cliente (análisis estático, tarjetas canario, huellas de scripts); escaneé más de 318.000 productos de 35 tiendas VTEX y vigila 14 tiendas en 4 países.</li>
       <li>Encontré y reporté un XSS almacenado en el marketplace de un banco (nov 2026); todas las tiendas renderizan el HTML de las descripciones sin filtrar y casi ninguna envía CSP.</li>
     </ul>
   </div>
@@ -66,7 +66,7 @@
   <div class="item">
     <div class="row"><b>SmartCart – Optimizador de carrito de supermercado</b><b>Python, FastAPI, PostgreSQL, OR-Tools, React</b></div>
     <ul>
-      <li>Reparte un carrito entre Coto, Día, Carrefour y Vea al menor costo; un modelo CP-SAT contempla promos, descuentos bancarios, envíos y mínimos.</li>
+      <li>Cotiza un carrito en 6 cadenas (Coto, Día, Carrefour, Vea, ChangoMás, Jumbo) con promos, descuentos bancarios y envío; un modelo CP-SAT ofrece la división más barata.</li>
       <li>Scrapers nocturnos en GitHub Actions; matching de productos por código de barras y pgvector; FastAPI en Cloud Run, React en Vercel; más de 540 tests. Online en smart-cart-rouge.vercel.app.</li>
     </ul>
   </div>

@@ -42,7 +42,7 @@
     <div class="row sub"><span>Unpaid tools for small teams, built to eliminate manual work</span><span>Remote</span></div>
     <ul>
       <li>Built a Make + LLM automation that replies to Google Maps reviews following brand guidelines, adopted across IRSA shopping centers. At Patio Bullrich alone it handles ~50 reviews a week, saving ~10 staff hours a month.</li>
-      <li>Built an offline OCR search tool (Python, Tesseract, SQLite) over ~45,000 confidential delivery notes a year for a 3-person accounting team, saving hours per invoice cross-check. github.com/aviollaz/buscador-remitos-ocr</li>
+      <li>Built an offline OCR search tool (Python, Tesseract, SQLite) over ~45,000 confidential delivery notes a year and their invoices for a 3-person accounting team, saving hours per invoice cross-check. github.com/aviollaz/buscador-remitos-ocr</li>
     </ul>
   </div>
 
@@ -55,9 +55,9 @@
     </ul>
   </div>
   <div class="item">
-    <div class="row"><b>Skimwatch – Injected-code scanner</b><b>Go, PostgreSQL, GitHub Actions</b></div>
+    <div class="row"><b>Skimwatch – Injected-code scanner</b><b>Go, chromedp, PostgreSQL, GitHub Actions</b></div>
     <ul>
-      <li>Go crawler that flags injected code in store catalogs; passively scanned 318,000+ products in 35 Argentine VTEX stores.</li>
+      <li>Nightly Go scanner for client-side attacks (static analysis, headless-browser canary cards, script baselines, threat intel); passively scanned 318,000+ products in 35 Argentine VTEX stores and now watches 14 stores in 4 countries.</li>
       <li>Found and reported a stored XSS on a bank-owned marketplace (Nov 2026); every store scanned renders description HTML unfiltered and almost none send a CSP.</li>
     </ul>
   </div>
@@ -66,7 +66,7 @@
   <div class="item">
     <div class="row"><b>SmartCart – Grocery Cart Optimizer</b><b>Python, FastAPI, PostgreSQL, OR-Tools, React</b></div>
     <ul>
-      <li>Splits a grocery cart across Coto, Día, Carrefour and Vea to minimize cost; a CP-SAT model handles promotions, bank discounts, delivery costs and minimum purchases.</li>
+      <li>Prices a whole grocery cart at 6 chains (Coto, Día, Carrefour, Vea, ChangoMás, Jumbo) with promotions, bank discounts and delivery, substituting the closest equivalent; a CP-SAT model offers the cheapest multi-store split.</li>
       <li>Nightly scrapers on GitHub Actions; barcode and pgvector product matching; FastAPI on Cloud Run, React on Vercel; 540+ tests. Live at smart-cart-rouge.vercel.app.</li>
     </ul>
   </div>
