@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Five layers and a two-week memory · André Viollaz</title>
+<meta name="description" content="How skimwatch watches online stores for card skimmers every night: five independent checks, canary cards, and why &#x27;new&#x27; had to mean &#x27;unseen for two weeks&#x27;.">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="Five layers and a two-week memory">
+<meta property="og:description" content="How skimwatch watches online stores for card skimmers every night: five independent checks, canary cards, and why &#x27;new&#x27; had to mean &#x27;unseen for two weeks&#x27;.">
+<meta property="og:type" content="article">
+<script>
+  (() => {
+    const r = document.documentElement;
+    let t, l; try { t = localStorage.getItem('theme'); l = localStorage.getItem('lang'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    if (l !== 'en' && l !== 'es') l = /^es\b/i.test(navigator.language || '') ? 'es' : 'en';
+    r.dataset.theme = t; r.dataset.lang = l; r.lang = l;
+    if (t === 'light') document.querySelector('meta[name="theme-color"]').content = '#f2ebdd';
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz@0,6..72;1,6..72&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #000; --line: #2a2a2a; --hatch: #161616; --text: #ece9e2; --muted: #8f8c86; --dim: #5c5a56;
+    --accent: #b9d99a; --on-accent: #000; --code-bg: #111;
+    --dock-bg: rgba(18,18,18,.82); --dock-line: #2f2f2f; --dock-ink: #bdbab3; --dock-hover: #262626; --tip-bg: #161616;
+    --serif: "Newsreader", Georgia, serif; --sans: Inter, system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+    color-scheme: dark;
+  }
+  :root[data-theme="light"] {
+    --bg: #f2ebdd; --line: #d3c8b4; --hatch: #e2d6bf; --text: #241f1a; --muted: #5f574d; --dim: #958b7c;
+    --accent: #b4532a; --on-accent: #f7f1e6; --code-bg: #e9dfcc;
+    --dock-bg: rgba(248,243,233,.8); --dock-line: #d8cdb9; --dock-ink: #5f574d; --dock-hover: #e9dfcc; --tip-bg: #f8f3e9;
+    color-scheme: light;
+  }
+  :root[data-theme="light"] .hatch { background: repeating-linear-gradient(-45deg, rgba(180,83,42,.16) 0 1px, transparent 1px 9px); }
+  :root[data-lang="es"] .en, :root:not([data-lang="es"]) .es { display: none !important; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--muted);
+    font-family: var(--sans); font-size: 16px; line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  ::selection { background: var(--accent); color: var(--on-accent); }
+  .frame {
+    max-width: 760px; margin: 0 auto; padding-bottom: 110px;
+    border-left: 1px dashed var(--line); border-right: 1px dashed var(--line);
+  }
+  .hatch {
+    height: 48px;
+    border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line);
+    background: repeating-linear-gradient(-45deg, var(--hatch) 0 1px, transparent 1px 9px);
+  }
+  section { padding: 52px 28px; }
+  @media (max-width: 480px) { section { padding: 40px 22px; } }
+  .u { color: var(--text); border-bottom: 1px dashed var(--dim); position: relative; }
+  .u::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px;
+    background: var(--text); transform: scaleX(0); transform-origin: right;
+    transition: transform .35s cubic-bezier(.65,0,.35,1);
+  }
+  a.u:hover::after, a.u:focus-visible::after { transform: scaleX(1); transform-origin: left; }
+  .mono { font-family: var(--mono); font-size: 13px; }
+  .back { color: var(--dim); }
+  .back:hover { color: var(--text); }
+  header .meta { color: var(--dim); margin-top: 40px; }
+  h1 {
+    font-family: var(--serif); font-weight: 400; color: var(--text);
+    font-size: 42px; line-height: 1.1; letter-spacing: -0.015em; margin-top: 14px;
+  }
+  @media (max-width: 480px) { h1 { font-size: 34px; } }
+  .dek { font-family: var(--serif); font-style: italic; font-size: 20px; line-height: 1.5; color: var(--muted); margin-top: 20px; max-width: 36em; }
+  article { max-width: 42em; }
+  article h2 {
+    font-family: var(--serif); font-weight: 400; color: var(--text);
+    font-size: 26px; line-height: 1.2; margin: 48px 0 14px;
+  }
+  article > div > h2:first-child { margin-top: 0; }
+  article p { margin-bottom: 18px; }
+  article strong { color: var(--text); font-weight: 500; }
+  article code { font-family: var(--mono); font-size: 13.5px; color: var(--text); background: var(--code-bg); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+  article ol, article ul { margin: 0 0 18px 0; padding-left: 0; list-style: none; counter-reset: n; }
+  article li { position: relative; padding-left: 30px; margin-bottom: 12px; }
+  article ol li::before {
+    counter-increment: n; content: counter(n, decimal-leading-zero);
+    position: absolute; left: 0; top: 3px; font-family: var(--mono); font-size: 12px; color: var(--accent);
+  }
+  article ul li::before { content: ""; position: absolute; left: 8px; top: 13px; width: 6px; height: 1px; background: var(--accent); }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin: 6px 0 24px; }
+  .stats div { background: var(--bg); padding: 14px 16px; }
+  .stats b { display: block; font-family: var(--serif); font-weight: 400; font-size: 28px; line-height: 1.1; color: var(--text); }
+  .stats span { font-size: 13px; color: var(--dim); }
+  @media (max-width: 480px) { .stats { grid-template-columns: 1fr; } }
+  .timeline { border-left: 1px dashed var(--line); margin: 6px 0 22px 4px; padding-left: 22px; }
+  .timeline div { position: relative; padding: 4px 0 14px; }
+  .timeline div::before {
+    content: ""; position: absolute; left: -26px; top: 13px; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--bg); border: 1px solid var(--accent);
+  }
+  .timeline div:last-child::before { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+  .timeline .when { display: block; font-family: var(--mono); font-size: 12px; color: var(--dim); }
+  .timeline .what { color: var(--text); }
+  .note {
+    border: 1px dashed var(--line); border-radius: 8px; padding: 16px 18px; margin: 26px 0 0;
+    font-size: 14.5px; color: var(--muted);
+  }
+  footer {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+    gap: 12px 24px; padding: 26px 28px; color: var(--dim); font-size: 13px;
+  }
+  @media (max-width: 480px) { footer { padding: 22px; } }
+  footer a:hover { color: var(--text); }
+
+  /* Dock: same look as the home page */
+  .dock {
+    position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 20;
+    display: flex; gap: 6px; padding: 8px;
+    background: var(--dock-bg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--dock-line); border-radius: 999px;
+  }
+  .dock a, .dock button {
+    width: 46px; height: 46px; border-radius: 50%; border: 0; background: none; cursor: pointer;
+    display: grid; place-items: center; color: var(--dock-ink); position: relative;
+    transition: background .2s, color .2s;
+  }
+  .dock a:hover, .dock button:hover { background: var(--dock-hover); color: var(--text); }
+  .dock .sep { width: 1px; margin: 9px 2px; background: var(--dock-line); }
+  .dock svg { width: 21px; height: 21px; fill: currentColor; }
+  .dock .code { font-family: var(--mono); font-size: 13px; letter-spacing: .04em; }
+  .theme-btn svg { grid-area: 1 / 1; transition: transform .5s cubic-bezier(.65,0,.35,1), opacity .3s; }
+  .theme-btn .sun { opacity: 0; transform: rotate(-90deg) scale(.5); }
+  :root[data-theme="light"] .theme-btn .sun { opacity: 1; transform: none; }
+  :root[data-theme="light"] .theme-btn .moon { opacity: 0; transform: rotate(90deg) scale(.5); }
+  .tip {
+    position: absolute; bottom: calc(100% + 14px); left: 50%; transform: translate(-50%, 4px);
+    white-space: nowrap; font-size: 12px; color: var(--text);
+    background: var(--tip-bg); border: 1px solid var(--dock-line); border-radius: 8px; padding: 5px 10px;
+    opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+  }
+  .dock a:hover .tip, .dock button:hover .tip, .dock button:focus-visible .tip { opacity: 1; transform: translate(-50%, 0); }
+  .tip kbd {
+    font-family: var(--mono); font-size: 11px; margin-left: 6px; padding: 0 4px;
+    border: 1px solid var(--dock-line); border-radius: 4px; color: var(--muted);
+  }
+  @media (hover: none) { .tip kbd { display: none; } }
+  :root.theme-fade, :root.theme-fade * { transition: background-color .35s ease-out, color .35s ease-out, border-color .35s ease-out !important; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="hatch"></div>
+  <section>
+    <a class="back mono" href="../">← André Viollaz</a>
+    <header>
+      <p class="meta mono"><span class="en">30 Nov 2026 · security · 5 min read</span><span class="es">30 nov 2026 · seguridad · 5 min de lectura</span></p>
+      <h1><span class="en">Five layers and a two-week memory</span><span class="es">Cinco capas y dos semanas de memoria</span></h1>
+      <p class="dek en">After finding a card skimmer by accident, I built the tool that would have caught it on purpose. The hard part wasn't detecting attacks; it was not crying wolf every night.</p>
+      <p class="dek es">Después de encontrar un skimmer de tarjetas por casualidad, armé la herramienta que lo hubiera detectado a propósito. Lo difícil no fue detectar ataques, sino no dar falsas alarmas todas las noches.</p>
+    </header>
+  </section>
+
+  <div class="hatch"></div>
+
+  <section>
+    <article>
+
+      <div class="en">
+        <div class="stats">
+          <div><b>5</b><span>independent detection layers</span></div>
+          <div><b>318k+</b><span>products scanned in 35 stores</span></div>
+          <div><b>1</b><span>stored XSS reported</span></div>
+        </div>
+
+        <p>The <a class="u" href="skimmer.html">skimmer I found</a> in Jumbo, Disco and Vea lived in product descriptions, a place no code review ever looks. <a class="u" href="https://github.com/aviollaz/skimwatch" target="_blank" rel="noopener">skimwatch</a> is a nightly scanner, written in Go, built around one assumption: whatever a store deployed, what matters is what the visitor's browser actually runs.</p>
+
+        <h2>Why five layers</h2>
+        <p>Any single check can be evaded, so every page goes through five that don't depend on each other:</p>
+        <ol>
+          <li><strong>Static.</strong> Extracts every script and event handler, decodes base64 and other encodings recursively, and correlates behaviors: reading card fields <em>and</em> sending data to a host the store doesn't control is a probable skimmer.</li>
+          <li><strong>Runtime.</strong> Loads the page in headless Chrome, types a test card number into the forms, hovers the pay button without clicking, and watches whether that number leaves the browser.</li>
+          <li><strong>Baseline.</strong> Fingerprints every script and compares it with previous scans, to catch a trusted script swapped for a malicious one.</li>
+          <li><strong>Threat intel.</strong> Blocklists, look-alike domains (<code>google-analytlcs.com</code>) and domain age: skimmer domains are usually days old.</li>
+          <li><strong>Hardening.</strong> Whether the store's Content Security Policy would have stopped the data from leaving at all.</li>
+        </ol>
+        <p>The runtime canary is the strongest signal, because it isn't a heuristic. If the test card number shows up in a request to another host, that is evidence, not a guess.</p>
+
+        <h2>The problem I didn't expect: the same alert every night</h2>
+        <p>A nightly monitor is only useful if it fails loudly on something <em>new</em>. My first version compared each scan with the previous night, and it kept re-reporting the same findings. Two reasons: a browser loads a different set of scripts on each visit (ads, A/B tests), and bundlers rename their chunks on every deploy, so the "same" file looks new.</p>
+        <p>The fix was to give the tool a longer memory. A finding is new only if it is absent from <strong>every scan of that store in the last two weeks</strong>, and bundle chunks are matched by directory and content, not file name. CI fails only on new findings above a severity threshold.</p>
+
+        <h2>Attacks without an address to block</h2>
+        <p>In November 2026, Guardio Labs described an attack on a payment form shared by about 80 US newspapers. The skimmer loaded from an attacker's personal GitHub account through jsDelivr, a CDN you can't blocklist, and sent cards back over WebRTC, so no HTTP request ever carried them. I used it as a test case: scripts from public CDNs are now judged by the account that published them, shared payment forms are their own target type, and the runtime layer records WebRTC data channels too.</p>
+
+        <h2>Testing an attack without attacking anyone</h2>
+        <p>The test suite builds a small fake internet: a clean store, a store with a skimmer in a product description, a CDN that gets compromised between two simulated nights, and an attacker's collector. Every sample points at <code>.invalid</code> domains, which can never resolve.</p>
+
+        <h2>What it found</h2>
+        <p>The nightly scan only sees the pages you list, and the original skimmer was inside the catalog. So I added a deep scan that walks a store's entire product catalog, working around VTEX's 2,500-item pagination limit and reading the sitemap for products search hides. Across 35 Argentine stores and over 318,000 products, it found one stored XSS on a bank-owned marketplace, which I reported privately.</p>
+
+        <h2>What it can't do</h2>
+        <ul>
+          <li><strong>A skimmer that only activates for real users</strong> (by location, time or a real checkout session) can stay invisible to any outside scanner.</li>
+          <li><strong>Heuristics have false positives.</strong> That's why the strongest verdicts require several signals at once.</li>
+        </ul>
+
+        <p class="note">The marketplace's name and the vulnerability's details are left out on purpose. Code, flags and the full list of limitations are in the <a class="u" href="https://github.com/aviollaz/skimwatch" target="_blank" rel="noopener">repository ↗</a>.</p>
+      </div>
+
+      <div class="es">
+        <div class="stats">
+          <div><b>5</b><span>capas de detección independientes</span></div>
+          <div><b>318k+</b><span>productos escaneados en 35 tiendas</span></div>
+          <div><b>1</b><span>XSS almacenado reportado</span></div>
+        </div>
+
+        <p>El <a class="u" href="skimmer.html">skimmer que encontré</a> en Jumbo, Disco y Vea vivía en las descripciones de productos, un lugar que ninguna revisión de código mira. <a class="u" href="https://github.com/aviollaz/skimwatch" target="_blank" rel="noopener">skimwatch</a> es un escáner nocturno, escrito en Go, que parte de una idea: no importa qué deployó la tienda, importa qué corre de verdad en el navegador del visitante.</p>
+
+        <h2>Por qué cinco capas</h2>
+        <p>Cualquier chequeo aislado se puede evadir, así que cada página pasa por cinco que no dependen entre sí:</p>
+        <ol>
+          <li><strong>Estática.</strong> Extrae cada script y cada handler de eventos, decodifica base64 y otras codificaciones de forma recursiva, y cruza comportamientos: leer campos de tarjeta <em>y</em> mandar datos a un host que la tienda no controla es un probable skimmer.</li>
+          <li><strong>Runtime.</strong> Carga la página en un Chrome headless, escribe un número de tarjeta de prueba en los formularios, pasa el mouse sobre el botón de pagar sin hacer clic, y mira si ese número sale del navegador.</li>
+          <li><strong>Línea base.</strong> Toma una huella de cada script y la compara con escaneos anteriores, para detectar un script confiable reemplazado por uno malicioso.</li>
+          <li><strong>Inteligencia de amenazas.</strong> Listas de bloqueo, dominios que imitan a otros (<code>google-analytlcs.com</code>) y antigüedad del dominio: los de los skimmers suelen tener días.</li>
+          <li><strong>Hardening.</strong> Si la Content Security Policy de la tienda hubiera frenado la salida de los datos.</li>
+        </ol>
+        <p>La señal más fuerte es el canario del runtime, porque no es una heurística. Si el número de prueba aparece en un request a otro host, es una evidencia, no una sospecha.</p>
+
+        <h2>El problema que no esperaba: la misma alerta cada noche</h2>
+        <p>Un monitor nocturno solo sirve si falla fuerte ante algo <em>nuevo</em>. Mi primera versión comparaba cada escaneo con la noche anterior, y repetía los mismos hallazgos una y otra vez. Por dos motivos: el navegador carga un conjunto distinto de scripts en cada visita (publicidad, tests A/B), y los bundlers renombran sus chunks en cada deploy, así que el "mismo" archivo parece nuevo.</p>
+        <p>La solución fue darle más memoria. Un hallazgo es nuevo solo si no apareció en <strong>ningún escaneo de esa tienda en las últimas dos semanas</strong>, y los chunks se comparan por directorio y contenido, no por nombre. El CI falla solo con hallazgos nuevos por encima de un umbral de severidad.</p>
+
+        <h2>Ataques sin una dirección que bloquear</h2>
+        <p>En noviembre de 2026, Guardio Labs describió un ataque a un formulario de pago compartido por unos 80 diarios de Estados Unidos. El skimmer se cargaba desde la cuenta personal de GitHub del atacante a través de jsDelivr, un CDN que no se puede bloquear, y mandaba las tarjetas por WebRTC, así que ningún request HTTP las llevaba. Lo usé como caso de prueba: ahora los scripts de CDNs públicos se juzgan por la cuenta que los publicó, los formularios de pago compartidos son un tipo de objetivo propio, y la capa de runtime también registra los canales de datos WebRTC.</p>
+
+        <h2>Probar un ataque sin atacar a nadie</h2>
+        <p>Los tests arman un internet falso en miniatura: una tienda limpia, una tienda con un skimmer en la descripción de un producto, un CDN que se compromete entre dos noches simuladas y un servidor del atacante. Todas las muestras apuntan a dominios <code>.invalid</code>, que nunca pueden resolverse.</p>
+
+        <h2>Qué encontró</h2>
+        <p>El escaneo nocturno solo ve las páginas que le pasás, y el skimmer original estaba dentro del catálogo. Así que agregué un escaneo profundo que recorre el catálogo entero de una tienda, esquivando el límite de paginación de 2.500 productos de VTEX y leyendo el sitemap para encontrar lo que la búsqueda oculta. En 35 tiendas argentinas y más de 318.000 productos, encontró un XSS almacenado en un marketplace de un banco, que reporté en privado.</p>
+
+        <h2>Lo que no puede hacer</h2>
+        <ul>
+          <li><strong>Un skimmer que solo se activa con usuarios reales</strong> (por ubicación, horario o una sesión de compra real) puede quedar invisible para cualquier escáner externo.</li>
+          <li><strong>Las heurísticas tienen falsos positivos.</strong> Por eso los veredictos más fuertes requieren varias señales a la vez.</li>
+        </ul>
+
+        <p class="note">El nombre del marketplace y los detalles de la vulnerabilidad quedan afuera a propósito. El código, las opciones y la lista completa de limitaciones están en el <a class="u" href="https://github.com/aviollaz/skimwatch" target="_blank" rel="noopener">repositorio ↗</a>.</p>
+      </div>
+
+    </article>
+  </section>
+
+  <div class="hatch"></div>
+  <footer class="mono">
+    <a href="../"><span class="en">← All work</span><span class="es">← Todo el trabajo</span></a>
+    <a href="mailto:fviollaz@dc.uba.ar">fviollaz@dc.uba.ar</a>
+  </footer>
+  <div class="hatch"></div>
+</div>
+
+<nav class="dock" aria-label="Page">
+  <a href="../" aria-label="Home">
+    <svg viewBox="0 0 24 24"><path d="M12 3.2l9 7.6-1.3 1.5-1.2-1V20h-5.2v-5.6h-2.6V20H5.5v-8.7l-1.2 1-1.3-1.5 9-7.6zm-4.5 6.4V18h1.6v-5.6h5.8V18h1.6V9.6L12 5.8 7.5 9.6z"/></svg>
+    <span class="tip mono"><span class="en">Home</span><span class="es">Inicio</span></span>
+  </a>
+  <span class="sep" aria-hidden="true"></span>
+  <button type="button" id="langBtn" aria-keyshortcuts="L">
+    <span class="code" id="langCode">ES</span>
+    <span class="tip mono"><span id="langTip">Español</span><kbd>L</kbd></span>
+  </button>
+  <button type="button" class="theme-btn" id="themeBtn" aria-keyshortcuts="T">
+    <svg class="moon" viewBox="0 0 24 24"><path d="M12.3 3a8.6 8.6 0 108.7 11.2A7 7 0 0112.3 3z"/></svg>
+    <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M11 1.5h2v3h-2zM11 19.5h2v3h-2zM1.5 11h3v2h-3zM19.5 11h3v2h-3zM4.2 5.6l1.4-1.4 2.1 2.1-1.4 1.4zM16.3 17.7l1.4-1.4 2.1 2.1-1.4 1.4zM4.2 18.4l2.1-2.1 1.4 1.4-2.1 2.1zM16.3 6.3l2.1-2.1 1.4 1.4-2.1 2.1z"/></svg>
+    <span class="tip mono"><span id="themeTip">Light mode</span><kbd>T</kbd></span>
+  </button>
+</nav>
+
+<script>
+  (() => {
+    const root = document.documentElement, meta = document.querySelector('meta[name="theme-color"]');
+    const langBtn = document.getElementById('langBtn'), themeBtn = document.getElementById('themeBtn');
+    const es = () => root.dataset.lang === 'es';
+    const save = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+    const sync = () => {
+      document.getElementById('langCode').textContent = es() ? 'EN' : 'ES';
+      document.getElementById('langTip').textContent = es() ? 'English' : 'Español';
+      langBtn.setAttribute('aria-label', es() ? 'Switch to English' : 'Cambiar a español');
+      const toLight = root.dataset.theme !== 'light';
+      document.getElementById('themeTip').textContent = es() ? (toLight ? 'Modo claro' : 'Modo oscuro') : (toLight ? 'Light mode' : 'Dark mode');
+      themeBtn.setAttribute('aria-label', document.getElementById('themeTip').textContent);
+      meta.content = root.dataset.theme === 'light' ? '#f2ebdd' : '#000000';
+    };
+    const toggleLang = () => { const l = es() ? 'en' : 'es'; root.dataset.lang = l; root.lang = l; save('lang', l); sync(); };
+    const toggleTheme = () => {
+      const apply = () => { root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light'; save('theme', root.dataset.theme); sync(); };
+      if (document.startViewTransition) return document.startViewTransition(apply);
+      root.classList.add('theme-fade'); apply(); setTimeout(() => root.classList.remove('theme-fade'), 400);
+    };
+    langBtn.addEventListener('click', toggleLang);
+    themeBtn.addEventListener('click', toggleTheme);
+    addEventListener('keydown', e => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.target.closest('input, textarea, [contenteditable]')) return;
+      const k = e.key.toLowerCase();
+      if (k === 'l') toggleLang(); else if (k === 't') toggleTheme();
+    });
+    sync();
+  })();
+</script>
+</body>
+</html>
