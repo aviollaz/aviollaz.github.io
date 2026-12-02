@@ -135,8 +135,8 @@
     font-family: var(--serif); font-size: 24px; color: var(--text);
   }
   .avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
-  .lede { margin-top: 22px; font-size: 18px; line-height: 1.55; color: var(--text); max-width: 38em; }
-  .highlights { list-style: none; margin-top: 30px; display: grid; gap: 14px; max-width: 42em; }
+  .lede { margin-top: 22px; font-size: 18px; line-height: 1.55; color: var(--text); }
+  .highlights { list-style: none; margin-top: 30px; display: grid; gap: 14px; }
   .highlights li { position: relative; padding-left: 22px; font-size: 15.5px; line-height: 1.6; }
   .highlights li::before {
     content: ""; position: absolute; left: 2px; top: .68em;
@@ -153,10 +153,10 @@
   .entry-head .name { font-size: 17px; color: var(--text); font-weight: 500; }
   .entry-head .meta { color: var(--dim); white-space: nowrap; font-size: 12.5px; }
   .entry .role { color: var(--dim); font-size: 14px; margin-top: 1px; }
-  .entry p { margin-top: 8px; max-width: 44em; font-size: 15px; line-height: 1.65; }
+  .entry p { margin-top: 8px; font-size: 15px; line-height: 1.65; }
   .entry p strong { color: var(--text); font-weight: 500; }
   @media (max-width: 480px) { .entry-head { flex-direction: column; gap: 0; } }
-  .points { list-style: none; margin-top: 10px; display: grid; gap: 6px; max-width: 44em; }
+  .points { list-style: none; margin-top: 10px; display: grid; gap: 6px; }
   .points li { position: relative; padding-left: 18px; font-size: 15px; line-height: 1.6; }
   .points li::before { content: ""; position: absolute; left: 2px; top: .8em; width: 6px; height: 1px; background: var(--dim); }
   .points strong { color: var(--text); font-weight: 500; }
@@ -177,8 +177,9 @@
   .graph-wrap::-webkit-scrollbar { display: none; }
   .months { display: flex; height: 22px; position: relative; color: var(--dim); }
   .months span { position: absolute; font-family: var(--mono); font-size: 12px; }
-  .graph { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 10px); gap: 3px; width: max-content; }
-  .cell { width: 10px; height: 10px; border-radius: 2px; background: var(--cell); position: relative; }
+  .graph { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, auto); grid-auto-columns: 1fr; gap: 3px; width: 100%; min-width: 680px; }
+  .months { min-width: 680px; }
+  .cell { aspect-ratio: 1; border-radius: 2px; background: var(--cell); position: relative; }
   /* Twinkle: a random active cell glows for a moment (only opacity animates) */
   .cell.on::after {
     content: ""; position: absolute; inset: 0; border-radius: 2px; opacity: 0;
@@ -645,10 +646,12 @@
           const col = Math.floor((i + pad) / 7);
           const m = document.createElement('span');
           m.dataset.d = d.date;
-          m.style.left = (col * 13) + 'px';
+          m.dataset.col = col;
           months.appendChild(m);
         }
       });
+      const weeks = Math.ceil((days.length + pad) / 7);
+      months.querySelectorAll('span').forEach(m => { m.style.left = `calc((100% + 3px) * ${m.dataset.col} / ${weeks})`; });
       const total = (data.total && Object.values(data.total)[0]) ?? days.reduce((a, d) => a + d.count, 0);
       const label = () => {
         const loc = lang() === 'es' ? 'es-AR' : 'en-US';
