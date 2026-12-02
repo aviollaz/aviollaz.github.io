@@ -67,7 +67,7 @@
     opacity: .45;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45  0 0 0 0 .36  0 0 0 0 .25  0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
-  :root[data-theme="light"] #bg { opacity: .75; mix-blend-mode: multiply; }
+  :root[data-theme="light"] #bg { opacity: .4; mix-blend-mode: multiply; }
   :root[data-theme="light"] .hatch {
     background: repeating-linear-gradient(-45deg, rgba(180,83,42,.16) 0 1px, transparent 1px 9px);
   }
@@ -87,17 +87,17 @@
   @media (max-width: 840px) { #bg { display: none; } }
   #bg {
     position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1;
-    image-rendering: pixelated; opacity: .75;
+    image-rendering: pixelated; opacity: .35;
     --fade: linear-gradient(to right,
-      #000 0, #000 calc(50% - 390px - 220px),
-      transparent calc(50% - 390px),
-      transparent calc(50% + 390px),
-      #000 calc(50% + 390px + 220px), #000 100%);
+      #000 0, #000 calc(50% - 466px - 220px),
+      transparent calc(50% - 466px),
+      transparent calc(50% + 466px),
+      #000 calc(50% + 466px + 220px), #000 100%);
     -webkit-mask-image: var(--fade); mask-image: var(--fade);
   }
   .frame {
     position: relative;
-    max-width: 760px; margin: 0 auto;
+    max-width: 912px; margin: 0 auto;
     border-left: 1px dashed var(--line); border-right: 1px dashed var(--line);
     padding-bottom: 120px;
   }
@@ -146,8 +146,8 @@
 
   /* Entries (work + projects): always expanded, one outcome sentence each */
   .entries { display: grid; }
-  .entry { padding: 22px 0; border-top: 1px dashed var(--line); }
-  .entry:first-child { border-top: 0; padding-top: 0; }
+  .entry { padding: 30px 0; }
+  .entry:first-child { padding-top: 0; }
   .entry:last-child { padding-bottom: 0; }
   .entry-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
   .entry-head .name { font-size: 17px; color: var(--text); font-weight: 500; }
@@ -164,7 +164,7 @@
   .stack { margin-top: 10px; color: var(--dim); font-family: var(--mono); font-size: 12.5px; }
   .links { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 14px; }
   .links a { white-space: nowrap; }
-  .all { padding-top: 20px; border-top: 1px dashed var(--line); font-size: 14px; }
+  .all { padding-top: 30px; font-size: 14px; }
   .back { display: inline-block; margin-bottom: 28px; color: var(--dim); font-size: 13px; }
   .back:hover { color: var(--text); }
 
@@ -273,6 +273,22 @@
     .fade { animation: fade .7s ease both; }
     .fade:nth-of-type(2) { animation-delay: .08s; }
     @keyframes fade { from { opacity: 0; transform: translateY(6px); } }
+  }
+
+  /* Dock: top-right on desktop (fixed once it fits in the side margin), floating at the bottom on phones */
+  @media (min-width: 841px) {
+    .dock { position: absolute; top: 20px; right: 20px; left: auto; bottom: auto; transform: none; gap: 2px; padding: 6px; }
+    .dock a, .dock button { width: 38px; height: 38px; }
+    .dock svg { width: 18px; height: 18px; }
+    .dock .sep { margin: 8px 3px; }
+    .hold-ring { width: 38px !important; height: 38px !important; }
+    .hold-tip { bottom: auto; top: calc(100% + 12px); transform: translate(-50%, -4px); }
+    .frame { padding-bottom: 0; }
+  }
+  @media (min-width: 1500px) { .dock { position: fixed; } }
+  @media (max-width: 840px) {
+    .dock { transition: transform .3s ease, opacity .3s ease; }
+    .dock.away { transform: translate(-50%, calc(100% + 30px)); opacity: 0; }
   }
 </style>
 </head>
@@ -592,10 +608,9 @@
 
   // GitHub contribution graph (real data, loaded in the browser)
   const palettes = {
-    dark:  { colors: ['#c084fc', '#f472b6', '#38bdf8', '#fb923c', '#a3e635', '#fcd34d', '#818cf8'], alpha: [0, .35, .6, .85, 1] },
-    light: { colors: ['#b4532a', '#c98a1b', '#2f7f74', '#4b5fa8', '#8a4f9e', '#6b8a2e', '#c4566e'], alpha: [0, .5, .7, .87, 1] }
+    dark:  { colors: ['#b9d99a'], alpha: [0, .35, .6, .85, 1] },
+    light: { colors: ['#b4532a'], alpha: [0, .5, .7, .87, 1] }
   };
-  const hash = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
   const paintCells = () => {
     const pal = palettes[document.documentElement.dataset.theme] || palettes.dark;
     document.querySelectorAll('.cell.on').forEach(cell => {
@@ -620,7 +635,7 @@
         cell.dataset.n = d.count; cell.dataset.d = d.date;
         if (d.level > 0) {
           cell.classList.add('on');
-          cell.dataset.c = hash(d.date) % 7;
+          cell.dataset.c = 0;
           cell.dataset.l = d.level;
         }
         graph.appendChild(cell);
@@ -664,6 +679,17 @@
       wrap.scrollLeft = wrap.scrollWidth;
     })
     .catch(() => {});
+
+  // Phones: hide the dock while scrolling down, bring it back on scroll up
+  (() => {
+    const dock = document.querySelector('.dock'), narrow = matchMedia('(max-width: 840px)');
+    let lastY = scrollY;
+    addEventListener('scroll', () => {
+      const y = scrollY;
+      if (narrow.matches && Math.abs(y - lastY) > 6) dock.classList.toggle('away', y > lastY && y > 80);
+      lastY = y;
+    }, { passive: true });
+  })();
 </script>
 </body>
 </html>
