@@ -87,7 +87,7 @@
   @media (max-width: 840px) { #bg { display: none; } }
   #bg {
     position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1;
-    image-rendering: pixelated; opacity: .35;
+    image-rendering: pixelated; opacity: .6;
     --fade: linear-gradient(to right,
       #000 0, #000 calc(50% - 466px - 220px),
       transparent calc(50% - 466px),
@@ -444,7 +444,7 @@
     const ctx = cv.getContext('2d');
     const CELL = 6;
     const themes = {
-      dark:  { pal: [[3,6,16],[10,22,48],[18,44,82],[24,74,92],[30,96,70],[52,128,64]], spark: [228,190,70] },
+      dark:  { pal: [[5,6,8],[14,17,22],[26,31,38],[40,47,54],[56,66,66],[78,90,84]], spark: [170,160,128] },
       light: { pal: [[250,246,238],[244,232,212],[236,212,182],[226,184,150],[206,146,112],[150,160,124]], spark: [46,70,110] }
     };
     let { pal, spark } = themes[document.documentElement.dataset.theme] || themes.dark;
