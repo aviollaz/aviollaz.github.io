@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reading the drawing so nobody has to redraw it · André Viollaz</title>
-<meta name="description" content="Drawing2CAD turns 2D engineering drawings into 3D SolidWorks weldments, a job that takes a designer about four hours, and checks every model against its drawing line by line.">
+<meta name="description" content="Drawing2CAD turns 2D engineering drawings into 3D SolidWorks weldments, cutting the work per drawing from about 4.5 hours to under 1, and checks every model against its drawing line by line.">
 <meta name="theme-color" content="#000000">
 <meta property="og:title" content="Reading the drawing so nobody has to redraw it">
-<meta property="og:description" content="Drawing2CAD turns 2D engineering drawings into 3D SolidWorks weldments, a job that takes a designer about four hours, and checks every model against its drawing line by line.">
+<meta property="og:description" content="Drawing2CAD turns 2D engineering drawings into 3D SolidWorks weldments, cutting the work per drawing from about 4.5 hours to under 1, and checks every model against its drawing line by line.">
 <meta property="og:type" content="article">
 <script>
   (() => {
@@ -94,6 +94,11 @@
   .stats div { background: var(--bg); padding: 14px 16px; }
   .stats b { display: block; font-family: var(--serif); font-weight: 400; font-size: 28px; line-height: 1.1; color: var(--text); }
   .stats span { font-size: 13px; color: var(--dim); }
+  .cmp { width: 100%; border-collapse: collapse; margin: 6px 0 22px; font-size: 14.5px; }
+  .cmp th, .cmp td { text-align: left; padding: 8px 10px; border-bottom: 1px dashed var(--line); }
+  .cmp th { color: var(--dim); font-weight: 400; font-family: var(--mono); font-size: 12.5px; }
+  .cmp td:first-child { color: var(--dim); }
+  .cmp strong { color: var(--text); font-weight: 500; }
   @media (max-width: 480px) { .stats { grid-template-columns: 1fr; } }
   .timeline { border-left: 1px dashed var(--line); margin: 6px 0 22px 4px; padding-left: 22px; }
   .timeline div { position: relative; padding: 4px 0 14px; }
@@ -173,8 +178,8 @@
     <header>
       <p class="meta mono"><span class="en">20 Dec 2026 · automation · 6 min read</span><span class="es">20 dic 2026 · automatización · 6 min de lectura</span></p>
       <h1><span class="en">Reading the drawing so nobody has to redraw it</span><span class="es">Leer el plano para que nadie tenga que redibujarlo</span></h1>
-      <p class="dek en">A designer spends about four hours turning one 2D drawing into a 3D SolidWorks model. Drawing2CAD does it from the DXF, and then checks its own model against the drawing, so an engineer knows exactly where to trust it.</p>
-      <p class="dek es">Un proyectista tarda unas cuatro horas en pasar un plano 2D a un modelo 3D de SolidWorks. Drawing2CAD lo hace a partir del DXF y después controla su propio modelo contra el plano, para que el ingeniero sepa exactamente en qué confiar.</p>
+      <p class="dek en">Turning one 2D drawing into a 3D SolidWorks model takes a designer about four hours, plus half an hour of an engineer's review. With Drawing2CAD the same drawing takes under one hour, because the program models it and checks its own work against the drawing, so people only correct and approve.</p>
+      <p class="dek es">Pasar un plano 2D a un modelo 3D de SolidWorks le lleva a un proyectista unas cuatro horas, más media hora de revisión de un ingeniero. Con Drawing2CAD el mismo plano lleva menos de una hora, porque el programa lo modela y controla su propio trabajo contra el plano, y las personas solo corrigen y aprueban.</p>
     </header>
   </section>
 
@@ -185,12 +190,22 @@
 
       <div class="en">
         <div class="stats">
-          <div><b>~4 h</b><span>of manual modeling per drawing</span></div>
-          <div><b>56 / 56</b><span>bodies of a welded part built in SolidWorks</span></div>
-          <div><b>115</b><span>pull requests merged in 17 days</span></div>
+          <div><b>4.5 h → 50 min</b><span>of work per drawing, review included</span></div>
+          <div><b>~5×</b><span>faster from drawing to approved model</span></div>
+          <div><b>~3,700 h</b><span>saved per 1,000 drawings (estimate)</span></div>
         </div>
 
-        <p>An engineering team at Tenaris models steel structures in SolidWorks from 2D drawings. Six designers do this work, at <strong>about four hours per drawing</strong>, and there are thousands of older drawings whose parts have to exist in 3D before they can be reused in new projects. Every thousand drawings is roughly <strong>4,000 hours</strong> of redrawing something that is already drawn.</p>
+        <p>An engineering team at Tenaris models steel structures in SolidWorks from 2D drawings, and there are thousands of older drawings whose parts have to exist in 3D before they can be reused in new projects. Here is what one drawing costs, by hand and with the program:</p>
+        <table class="cmp">
+          <thead><tr><th></th><th>By hand</th><th>With Drawing2CAD</th></tr></thead>
+          <tbody>
+            <tr><td>Modeling</td><td>4 h (designer)</td><td>5–10 min (program)</td></tr>
+            <tr><td>Designer corrections</td><td>–</td><td>20 min</td></tr>
+            <tr><td>Engineer review</td><td>30 min</td><td>20 min</td></tr>
+            <tr><td><strong>Total</strong></td><td><strong>~4.5 h</strong></td><td><strong>45–50 min</strong></td></tr>
+          </tbody>
+        </table>
+        <p>That is about <strong>3.7 hours saved per drawing</strong>, or an estimated <strong>~3,700 hours per 1,000 drawings</strong>: close to two years of one designer's full-time work. Review gets shorter too, because the engineer starts from the program's report of where the model and the drawing disagree instead of checking everything.</p>
 
         <h2>From lines to pieces</h2>
         <p>The pipeline has four steps, and each one also runs on its own:</p>
@@ -209,10 +224,10 @@
 
         <h2>Into SolidWorks without a licence</h2>
         <p>A STEP file is just geometry, and the team needs native parts: a <em>weldment</em>, with one body per piece and a cut list. A web page can't reach a local SolidWorks install, so every run also writes a VBA macro that the engineer runs with their own licence.</p>
-        <p>The macro can't trust SolidWorks to behave the same in every version, so it checks itself. Before building, it measures how each default plane maps to world axes with a small test extrusion (on SolidWorks 2022 the official transform returned all zeros). After every extrusion and cut it compares the body's volume and box with the OpenCascade build; a wrong step is undone and retried with the other directions, and anything still off goes into a log naming the step. It built a <strong>17-body base frame</strong> on SolidWorks 2022 and a <strong>56-body welded part with HEA columns</strong> on SolidWorks 2025.</p>
+        <p>The macro can't trust SolidWorks to behave the same in every version, so it checks itself. Before building, it measures how each default plane maps to world axes with a small test extrusion (on SolidWorks 2022 the official transform returned all zeros). After every extrusion and cut it compares the body's volume and box with the OpenCascade build; a wrong step is undone and retried with the other directions, and anything still off goes into a log naming the step. It has run on SolidWorks 2022, 2025 and 2026.</p>
 
         <h2>How it was built</h2>
-        <p>Every feature went in as a pull request: <strong>115 merged in 17 days</strong>, about <strong>10,700 lines</strong> of Python and VBA and <strong>300+ tests</strong>. Eighteen written invariants ("never invent", "drawing issues are never dropped", "units are never assumed silently") each have a test that enforces them. The samples are real production drawings, so they never enter the repository; synthetic parts drawn by the tool itself and read back cover the rest.</p>
+        <p>Eighteen written invariants ("never invent", "drawing issues are never dropped", "units are never assumed silently") each have a test that enforces them. The samples are real production drawings, so they never enter the repository; synthetic parts drawn by the tool itself and read back cover the rest.</p>
 
         <h2>What it can't do yet</h2>
         <ul>
@@ -226,12 +241,22 @@
 
       <div class="es">
         <div class="stats">
-          <div><b>~4 h</b><span>de modelado manual por plano</span></div>
-          <div><b>56 / 56</b><span>cuerpos de una pieza soldada armados en SolidWorks</span></div>
-          <div><b>115</b><span>pull requests mergeados en 17 días</span></div>
+          <div><b>4,5 h → 50 min</b><span>de trabajo por plano, revisión incluida</span></div>
+          <div><b>~5×</b><span>más rápido del plano al modelo aprobado</span></div>
+          <div><b>~3.700 h</b><span>ahorradas cada 1.000 planos (estimación)</span></div>
         </div>
 
-        <p>Un equipo de ingeniería de Tenaris modela estructuras de acero en SolidWorks a partir de planos 2D. Seis proyectistas hacen este trabajo, a <strong>unas cuatro horas por plano</strong>, y hay miles de planos anteriores cuyas piezas tienen que existir en 3D para reutilizarse en proyectos nuevos. Cada mil planos son aproximadamente <strong>4.000 horas</strong> de redibujar algo que ya está dibujado.</p>
+        <p>Un equipo de ingeniería de Tenaris modela estructuras de acero en SolidWorks a partir de planos 2D, y hay miles de planos anteriores cuyas piezas tienen que existir en 3D para reutilizarse en proyectos nuevos. Esto cuesta un plano, a mano y con el programa:</p>
+        <table class="cmp">
+          <thead><tr><th></th><th>A mano</th><th>Con Drawing2CAD</th></tr></thead>
+          <tbody>
+            <tr><td>Modelado</td><td>4 h (proyectista)</td><td>5–10 min (programa)</td></tr>
+            <tr><td>Correcciones del proyectista</td><td>–</td><td>20 min</td></tr>
+            <tr><td>Revisión del ingeniero</td><td>30 min</td><td>20 min</td></tr>
+            <tr><td><strong>Total</strong></td><td><strong>~4,5 h</strong></td><td><strong>45–50 min</strong></td></tr>
+          </tbody>
+        </table>
+        <p>Son unas <strong>3,7 horas ahorradas por plano</strong>, o unas <strong>3.700 horas estimadas cada 1.000 planos</strong>: casi dos años de trabajo de un proyectista a tiempo completo. La revisión también se acorta, porque el ingeniero parte del informe del programa sobre dónde difieren el modelo y el plano, en vez de revisar todo.</p>
 
         <h2>De líneas a piezas</h2>
         <p>El pipeline tiene cuatro pasos, y cada uno también corre por separado:</p>
@@ -250,10 +275,10 @@
 
         <h2>A SolidWorks sin licencia</h2>
         <p>Un STEP es solo geometría, y el equipo necesita piezas nativas: una <em>pieza soldada</em>, con un cuerpo por pieza y una lista de cortes. Una página web no puede llegar a un SolidWorks instalado, así que cada corrida también escribe una macro VBA que el ingeniero ejecuta con su propia licencia.</p>
-        <p>La macro no puede confiar en que SolidWorks se comporte igual en cada versión, así que se controla sola. Antes de construir, mide con una extrusión de prueba cómo se orienta cada plano por defecto (en SolidWorks 2022 la transformación oficial devolvía todo ceros). Después de cada extrusión y cada corte compara el volumen y la caja del cuerpo con lo construido en OpenCascade; un paso incorrecto se deshace y se reintenta en las otras direcciones, y lo que siga mal queda en un log que nombra el paso. Armó un <strong>basamento de 17 cuerpos</strong> en SolidWorks 2022 y una <strong>pieza soldada de 56 cuerpos con columnas HEA</strong> en SolidWorks 2025.</p>
+        <p>La macro no puede confiar en que SolidWorks se comporte igual en cada versión, así que se controla sola. Antes de construir, mide con una extrusión de prueba cómo se orienta cada plano por defecto (en SolidWorks 2022 la transformación oficial devolvía todo ceros). Después de cada extrusión y cada corte compara el volumen y la caja del cuerpo con lo construido en OpenCascade; un paso incorrecto se deshace y se reintenta en las otras direcciones, y lo que siga mal queda en un log que nombra el paso. Ya corrió en SolidWorks 2022, 2025 y 2026.</p>
 
         <h2>Cómo se construyó</h2>
-        <p>Cada funcionalidad entró como pull request: <strong>115 mergeados en 17 días</strong>, unas <strong>10.700 líneas</strong> de Python y VBA y <strong>más de 300 tests</strong>. Dieciocho invariantes escritas ("nunca inventar", "los problemas del plano nunca se pierden", "las unidades nunca se asumen en silencio") tienen cada una un test que las hace cumplir. Las muestras son planos reales de producción, así que nunca entran al repositorio; el resto lo cubren piezas sintéticas que la propia herramienta dibuja y vuelve a leer.</p>
+        <p>Dieciocho invariantes escritas ("nunca inventar", "los problemas del plano nunca se pierden", "las unidades nunca se asumen en silencio") tienen cada una un test que las hace cumplir. Las muestras son planos reales de producción, así que nunca entran al repositorio; el resto lo cubren piezas sintéticas que la propia herramienta dibuja y vuelve a leer.</p>
 
         <h2>Lo que todavía no puede hacer</h2>
         <ul>
