@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading the drawing so nobody has to redraw it · André Viollaz</title>
+<meta name="description" content="Drawing2CAD turns 2D engineering drawings into 3D SolidWorks weldments, a job that takes a designer about four hours, and checks every model against its drawing line by line.">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="Reading the drawing so nobody has to redraw it">
+<meta property="og:description" content="Drawing2CAD turns 2D engineering drawings into 3D SolidWorks weldments, a job that takes a designer about four hours, and checks every model against its drawing line by line.">
+<meta property="og:type" content="article">
+<script>
+  (() => {
+    const r = document.documentElement;
+    let t, l; try { t = localStorage.getItem('theme'); l = localStorage.getItem('lang'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    if (l !== 'en' && l !== 'es') l = /^es\b/i.test(navigator.language || '') ? 'es' : 'en';
+    r.dataset.theme = t; r.dataset.lang = l; r.lang = l;
+    if (t === 'light') document.querySelector('meta[name="theme-color"]').content = '#f2ebdd';
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz@0,6..72;1,6..72&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #000; --line: #2a2a2a; --hatch: #161616; --text: #ece9e2; --muted: #8f8c86; --dim: #5c5a56;
+    --accent: #b9d99a; --on-accent: #000; --code-bg: #111;
+    --dock-bg: rgba(18,18,18,.82); --dock-line: #2f2f2f; --dock-ink: #bdbab3; --dock-hover: #262626; --tip-bg: #161616;
+    --serif: "Newsreader", Georgia, serif; --sans: Inter, system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+    color-scheme: dark;
+  }
+  :root[data-theme="light"] {
+    --bg: #f2ebdd; --line: #d3c8b4; --hatch: #e2d6bf; --text: #241f1a; --muted: #5f574d; --dim: #958b7c;
+    --accent: #b4532a; --on-accent: #f7f1e6; --code-bg: #e9dfcc;
+    --dock-bg: rgba(248,243,233,.8); --dock-line: #d8cdb9; --dock-ink: #5f574d; --dock-hover: #e9dfcc; --tip-bg: #f8f3e9;
+    color-scheme: light;
+  }
+  :root[data-theme="light"] .hatch { background: repeating-linear-gradient(-45deg, rgba(180,83,42,.16) 0 1px, transparent 1px 9px); }
+  :root[data-lang="es"] .en, :root:not([data-lang="es"]) .es { display: none !important; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--muted);
+    font-family: var(--sans); font-size: 16px; line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  ::selection { background: var(--accent); color: var(--on-accent); }
+  .frame {
+    max-width: 760px; margin: 0 auto; padding-bottom: 110px;
+    border-left: 1px dashed var(--line); border-right: 1px dashed var(--line);
+  }
+  .hatch {
+    height: 48px;
+    border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line);
+    background: repeating-linear-gradient(-45deg, var(--hatch) 0 1px, transparent 1px 9px);
+  }
+  section { padding: 52px 28px; }
+  @media (max-width: 480px) { section { padding: 40px 22px; } }
+  .u { color: var(--text); border-bottom: 1px dashed var(--dim); position: relative; }
+  .u::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px;
+    background: var(--text); transform: scaleX(0); transform-origin: right;
+    transition: transform .35s cubic-bezier(.65,0,.35,1);
+  }
+  a.u:hover::after, a.u:focus-visible::after { transform: scaleX(1); transform-origin: left; }
+  .mono { font-family: var(--mono); font-size: 13px; }
+  .back { color: var(--dim); }
+  .back:hover { color: var(--text); }
+  header .meta { color: var(--dim); margin-top: 40px; }
+  h1 {
+    font-family: var(--serif); font-weight: 400; color: var(--text);
+    font-size: 42px; line-height: 1.1; letter-spacing: -0.015em; margin-top: 14px;
+  }
+  @media (max-width: 480px) { h1 { font-size: 34px; } }
+  .dek { font-family: var(--serif); font-style: italic; font-size: 20px; line-height: 1.5; color: var(--muted); margin-top: 20px; max-width: 36em; }
+  article { max-width: 42em; }
+  article h2 {
+    font-family: var(--serif); font-weight: 400; color: var(--text);
+    font-size: 26px; line-height: 1.2; margin: 48px 0 14px;
+  }
+  article > div > h2:first-child { margin-top: 0; }
+  article p { margin-bottom: 18px; }
+  article strong { color: var(--text); font-weight: 500; }
+  article code { font-family: var(--mono); font-size: 13.5px; color: var(--text); background: var(--code-bg); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+  article ol, article ul { margin: 0 0 18px 0; padding-left: 0; list-style: none; counter-reset: n; }
+  article li { position: relative; padding-left: 30px; margin-bottom: 12px; }
+  article ol li::before {
+    counter-increment: n; content: counter(n, decimal-leading-zero);
+    position: absolute; left: 0; top: 3px; font-family: var(--mono); font-size: 12px; color: var(--accent);
+  }
+  article ul li::before { content: ""; position: absolute; left: 8px; top: 13px; width: 6px; height: 1px; background: var(--accent); }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin: 6px 0 24px; }
+  .stats div { background: var(--bg); padding: 14px 16px; }
+  .stats b { display: block; font-family: var(--serif); font-weight: 400; font-size: 28px; line-height: 1.1; color: var(--text); }
+  .stats span { font-size: 13px; color: var(--dim); }
+  @media (max-width: 480px) { .stats { grid-template-columns: 1fr; } }
+  .timeline { border-left: 1px dashed var(--line); margin: 6px 0 22px 4px; padding-left: 22px; }
+  .timeline div { position: relative; padding: 4px 0 14px; }
+  .timeline div::before {
+    content: ""; position: absolute; left: -26px; top: 13px; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--bg); border: 1px solid var(--accent);
+  }
+  .timeline div:last-child::before { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+  .timeline .when { display: block; font-family: var(--mono); font-size: 12px; color: var(--dim); }
+  .timeline .what { color: var(--text); }
+  .note {
+    border: 1px dashed var(--line); border-radius: 8px; padding: 16px 18px; margin: 26px 0 0;
+    font-size: 14.5px; color: var(--muted);
+  }
+  footer {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+    gap: 12px 24px; padding: 26px 28px; color: var(--dim); font-size: 13px;
+  }
+  @media (max-width: 480px) { footer { padding: 22px; } }
+  footer a:hover { color: var(--text); }
+
+  /* Dock: same look as the home page */
+  .dock {
+    position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 20;
+    display: flex; gap: 6px; padding: 8px;
+    background: var(--dock-bg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--dock-line); border-radius: 999px;
+  }
+  .dock a, .dock button {
+    width: 46px; height: 46px; border-radius: 50%; border: 0; background: none; cursor: pointer;
+    display: grid; place-items: center; color: var(--dock-ink); position: relative;
+    transition: background .2s, color .2s;
+  }
+  .dock a:hover, .dock button:hover { background: var(--dock-hover); color: var(--text); }
+  .dock .sep { width: 1px; margin: 9px 2px; background: var(--dock-line); }
+  .dock svg { width: 21px; height: 21px; fill: currentColor; }
+  .dock .code { font-family: var(--mono); font-size: 13px; letter-spacing: .04em; }
+  .theme-btn svg { grid-area: 1 / 1; transition: transform .5s cubic-bezier(.65,0,.35,1), opacity .3s; }
+  .theme-btn .sun { opacity: 0; transform: rotate(-90deg) scale(.5); }
+  :root[data-theme="light"] .theme-btn .sun { opacity: 1; transform: none; }
+  :root[data-theme="light"] .theme-btn .moon { opacity: 0; transform: rotate(90deg) scale(.5); }
+  .tip {
+    position: absolute; bottom: calc(100% + 14px); left: 50%; transform: translate(-50%, 4px);
+    white-space: nowrap; font-size: 12px; color: var(--text);
+    background: var(--tip-bg); border: 1px solid var(--dock-line); border-radius: 8px; padding: 5px 10px;
+    opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+  }
+  .dock a:hover .tip, .dock button:hover .tip, .dock button:focus-visible .tip { opacity: 1; transform: translate(-50%, 0); }
+  .tip kbd {
+    font-family: var(--mono); font-size: 11px; margin-left: 6px; padding: 0 4px;
+    border: 1px solid var(--dock-line); border-radius: 4px; color: var(--muted);
+  }
+  @media (hover: none) { .tip kbd { display: none; } }
+  :root.theme-fade, :root.theme-fade * { transition: background-color .35s ease-out, color .35s ease-out, border-color .35s ease-out !important; }
+
+  /* Dock: top-right on desktop (fixed once it fits in the side margin), floating at the bottom on phones */
+  @media (min-width: 841px) {
+    .dock { position: absolute; top: 20px; right: 20px; left: auto; bottom: auto; transform: none; gap: 2px; padding: 6px; }
+    .dock a, .dock button { width: 38px; height: 38px; }
+    .dock svg { width: 18px; height: 18px; }
+    .dock .sep { margin: 8px 3px; }
+    .tip { bottom: auto; top: calc(100% + 12px); transform: translate(-50%, -4px); }
+    .frame { padding-bottom: 0; }
+  }
+  @media (min-width: 1500px) { .dock { position: fixed; } }
+  @media (max-width: 840px) {
+    .dock { transition: transform .3s ease, opacity .3s ease; }
+    .dock.away { transform: translate(-50%, calc(100% + 30px)); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="hatch"></div>
+  <section>
+    <a class="back mono" href="../">← André Viollaz</a>
+    <header>
+      <p class="meta mono"><span class="en">20 Dec 2026 · automation · 6 min read</span><span class="es">20 dic 2026 · automatización · 6 min de lectura</span></p>
+      <h1><span class="en">Reading the drawing so nobody has to redraw it</span><span class="es">Leer el plano para que nadie tenga que redibujarlo</span></h1>
+      <p class="dek en">A designer spends about four hours turning one 2D drawing into a 3D SolidWorks model. Drawing2CAD does it from the DXF, and then checks its own model against the drawing, so an engineer knows exactly where to trust it.</p>
+      <p class="dek es">Un proyectista tarda unas cuatro horas en pasar un plano 2D a un modelo 3D de SolidWorks. Drawing2CAD lo hace a partir del DXF y después controla su propio modelo contra el plano, para que el ingeniero sepa exactamente en qué confiar.</p>
+    </header>
+  </section>
+
+  <div class="hatch"></div>
+
+  <section>
+    <article>
+
+      <div class="en">
+        <div class="stats">
+          <div><b>~4 h</b><span>of manual modeling per drawing</span></div>
+          <div><b>56 / 56</b><span>bodies of a welded part built in SolidWorks</span></div>
+          <div><b>115</b><span>pull requests merged in 17 days</span></div>
+        </div>
+
+        <p>An engineering team at Tenaris models steel structures in SolidWorks from 2D drawings. Six designers do this work, at <strong>about four hours per drawing</strong>, and there are thousands of older drawings whose parts have to exist in 3D before they can be reused in new projects. Every thousand drawings is roughly <strong>4,000 hours</strong> of redrawing something that is already drawn.</p>
+
+        <h2>From lines to pieces</h2>
+        <p>The pipeline has four steps, and each one also runs on its own:</p>
+        <ol>
+          <li><strong>Extract.</strong> Reads the DXF (or a DWG, converted first) into facts: views, visible and hidden edges, every dimension, the title block, and anything suspicious, like a number that disagrees with the line it measures.</li>
+          <li><strong>Read.</strong> Turns those facts into a list of pieces: plates, standard beams, turned parts, their holes, cutouts and chamfers. Fixed rules do it for free on regular drawings; Claude does it when the rules' model doesn't match the drawing.</li>
+          <li><strong>Build.</strong> Plain code builds the pieces with OpenCascade and writes a STEP file.</li>
+          <li><strong>Check.</strong> The model is drawn back in the drawing's own views and compared with it (more below).</li>
+        </ol>
+        <p>The language model only reads; it never draws a line. And it is never allowed to invent: every dimension its answer cites has to exist in the drawing, and an answer that isn't valid and buildable is sent back with its errors, then rejected if it never gets there.</p>
+
+        <h2>Checking without an answer key</h2>
+        <p>In production there is no correct model to compare against; that is the whole point. So the check uses the only source of truth available, the drawing. The model is projected into the same views, section cuts included, and each view gets a score: the share of drawn lines found in the model, and of model lines found on the drawing. Each piece gets its own score too, so a misplaced gusset shows up as that gusset, not as a vague 92%.</p>
+        <p>The check is tested in both directions: a model that matches its drawing must pass, and a model with a piece moved, missing, resized or rotated, or a hole moved or missing, must fail. When Claude's model fails, it gets one correction round with the report, and the revision is kept only if the check finds fewer differences.</p>
+        <p>Scoring against the drawing paid off in an unexpected way. On one part, the team's own hand-made model matched only <strong>31%</strong> of the drawing's front view: it was an older revision. The generated models matched <strong>88–97%</strong> and every measured dimension.</p>
+
+        <h2>Into SolidWorks without a licence</h2>
+        <p>A STEP file is just geometry, and the team needs native parts: a <em>weldment</em>, with one body per piece and a cut list. A web page can't reach a local SolidWorks install, so every run also writes a VBA macro that the engineer runs with their own licence.</p>
+        <p>The macro can't trust SolidWorks to behave the same in every version, so it checks itself. Before building, it measures how each default plane maps to world axes with a small test extrusion (on SolidWorks 2022 the official transform returned all zeros). After every extrusion and cut it compares the body's volume and box with the OpenCascade build; a wrong step is undone and retried with the other directions, and anything still off goes into a log naming the step. It built a <strong>17-body base frame</strong> on SolidWorks 2022 and a <strong>56-body welded part with HEA columns</strong> on SolidWorks 2025.</p>
+
+        <h2>How it was built</h2>
+        <p>Every feature went in as a pull request: <strong>115 merged in 17 days</strong>, about <strong>10,700 lines</strong> of Python and VBA and <strong>300+ tests</strong>. Eighteen written invariants ("never invent", "drawing issues are never dropped", "units are never assumed silently") each have a test that enforces them. The samples are real production drawings, so they never enter the repository; synthetic parts drawn by the tool itself and read back cover the rest.</p>
+
+        <h2>What it can't do yet</h2>
+        <ul>
+          <li><strong>Assemblies are early.</strong> On one assembly drawing it placed all 66 part instances from the bill of materials, but only 41 within 50 mm; parts that the front and top views can't tell apart need the section views.</li>
+          <li><strong>Notes are hard.</strong> The rules can't read free-text notes, so a part described only in a note ("weld at assembly") is flagged, never guessed.</li>
+          <li><strong>Standard beams</strong> are built as extruded profiles, not SolidWorks structural members.</li>
+        </ul>
+
+        <p class="note">The code is private and the drawings are proprietary, so this page shows no samples. Happy to walk through it in an interview.</p>
+      </div>
+
+      <div class="es">
+        <div class="stats">
+          <div><b>~4 h</b><span>de modelado manual por plano</span></div>
+          <div><b>56 / 56</b><span>cuerpos de una pieza soldada armados en SolidWorks</span></div>
+          <div><b>115</b><span>pull requests mergeados en 17 días</span></div>
+        </div>
+
+        <p>Un equipo de ingeniería de Tenaris modela estructuras de acero en SolidWorks a partir de planos 2D. Seis proyectistas hacen este trabajo, a <strong>unas cuatro horas por plano</strong>, y hay miles de planos anteriores cuyas piezas tienen que existir en 3D para reutilizarse en proyectos nuevos. Cada mil planos son aproximadamente <strong>4.000 horas</strong> de redibujar algo que ya está dibujado.</p>
+
+        <h2>De líneas a piezas</h2>
+        <p>El pipeline tiene cuatro pasos, y cada uno también corre por separado:</p>
+        <ol>
+          <li><strong>Extraer.</strong> Lee el DXF (o un DWG, convertido antes) y saca hechos: vistas, aristas visibles y ocultas, cada cota, el rótulo y todo lo sospechoso, como un número que no coincide con la línea que mide.</li>
+          <li><strong>Leer.</strong> Convierte esos hechos en una lista de piezas: chapas, perfiles normalizados, piezas torneadas, con sus agujeros, recortes y chaflanes. En planos regulares lo hacen reglas fijas, sin costo; Claude lo hace cuando el modelo de las reglas no coincide con el plano.</li>
+          <li><strong>Construir.</strong> Código común arma las piezas con OpenCascade y escribe un STEP.</li>
+          <li><strong>Controlar.</strong> El modelo se vuelve a dibujar en las vistas del propio plano y se compara con él (más abajo).</li>
+        </ol>
+        <p>El modelo de lenguaje solo lee; nunca dibuja una línea. Y no puede inventar: cada cota que cita su respuesta tiene que existir en el plano, y una respuesta que no es válida y construible vuelve con sus errores, y se descarta si nunca llega a serlo.</p>
+
+        <h2>Controlar sin la respuesta correcta</h2>
+        <p>En producción no hay un modelo correcto con qué comparar; justamente de eso se trata. Así que el control usa la única fuente de verdad que hay: el plano. El modelo se proyecta en las mismas vistas, cortes incluidos, y cada vista recibe un puntaje: la proporción de líneas del plano que aparecen en el modelo, y de líneas del modelo que aparecen en el plano. Cada pieza tiene su propio puntaje, así que una cartela mal ubicada aparece como esa cartela y no como un 92% difuso.</p>
+        <p>El control se prueba en los dos sentidos: un modelo que coincide con su plano tiene que pasar, y uno con una pieza movida, faltante, de otro tamaño o girada, o un agujero movido o faltante, tiene que fallar. Cuando el modelo de Claude falla, recibe una ronda de corrección con el informe, y la revisión se queda solo si el control encuentra menos diferencias.</p>
+        <p>Medir contra el plano sirvió de una forma inesperada. En una pieza, el modelo hecho a mano por el propio equipo coincidía solo con el <strong>31%</strong> de la vista frontal: era de una revisión anterior. Los modelos generados coincidían entre el <strong>88% y el 97%</strong>, con todas las cotas medidas.</p>
+
+        <h2>A SolidWorks sin licencia</h2>
+        <p>Un STEP es solo geometría, y el equipo necesita piezas nativas: una <em>pieza soldada</em>, con un cuerpo por pieza y una lista de cortes. Una página web no puede llegar a un SolidWorks instalado, así que cada corrida también escribe una macro VBA que el ingeniero ejecuta con su propia licencia.</p>
+        <p>La macro no puede confiar en que SolidWorks se comporte igual en cada versión, así que se controla sola. Antes de construir, mide con una extrusión de prueba cómo se orienta cada plano por defecto (en SolidWorks 2022 la transformación oficial devolvía todo ceros). Después de cada extrusión y cada corte compara el volumen y la caja del cuerpo con lo construido en OpenCascade; un paso incorrecto se deshace y se reintenta en las otras direcciones, y lo que siga mal queda en un log que nombra el paso. Armó un <strong>basamento de 17 cuerpos</strong> en SolidWorks 2022 y una <strong>pieza soldada de 56 cuerpos con columnas HEA</strong> en SolidWorks 2025.</p>
+
+        <h2>Cómo se construyó</h2>
+        <p>Cada funcionalidad entró como pull request: <strong>115 mergeados en 17 días</strong>, unas <strong>10.700 líneas</strong> de Python y VBA y <strong>más de 300 tests</strong>. Dieciocho invariantes escritas ("nunca inventar", "los problemas del plano nunca se pierden", "las unidades nunca se asumen en silencio") tienen cada una un test que las hace cumplir. Las muestras son planos reales de producción, así que nunca entran al repositorio; el resto lo cubren piezas sintéticas que la propia herramienta dibuja y vuelve a leer.</p>
+
+        <h2>Lo que todavía no puede hacer</h2>
+        <ul>
+          <li><strong>Los ensambles están verdes.</strong> En un plano de ensamble ubicó las 66 instancias de la lista de materiales, pero solo 41 a menos de 50 mm; las piezas que las vistas frontal y superior no distinguen necesitan los cortes.</li>
+          <li><strong>Las notas son difíciles.</strong> Las reglas no leen notas de texto libre, así que una pieza descripta solo en una nota ("soldar en montaje") queda marcada, nunca adivinada.</li>
+          <li><strong>Los perfiles normalizados</strong> se arman como extrusiones, no como miembros estructurales de SolidWorks.</li>
+        </ul>
+
+        <p class="note">El código es privado y los planos son confidenciales, así que esta página no incluye ejemplos. Con gusto lo muestro en una entrevista.</p>
+      </div>
+
+    </article>
+  </section>
+
+  <div class="hatch"></div>
+  <footer class="mono">
+    <a href="../"><span class="en">← All work</span><span class="es">← Todo el trabajo</span></a>
+    <a href="mailto:fviollaz@dc.uba.ar">fviollaz@dc.uba.ar</a>
+  </footer>
+  <div class="hatch"></div>
+</div>
+
+<nav class="dock" aria-label="Page">
+  <a href="../" aria-label="Home">
+    <svg viewBox="0 0 24 24"><path d="M12 3.2l9 7.6-1.3 1.5-1.2-1V20h-5.2v-5.6h-2.6V20H5.5v-8.7l-1.2 1-1.3-1.5 9-7.6zm-4.5 6.4V18h1.6v-5.6h5.8V18h1.6V9.6L12 5.8 7.5 9.6z"/></svg>
+    <span class="tip mono"><span class="en">Home</span><span class="es">Inicio</span></span>
+  </a>
+  <span class="sep" aria-hidden="true"></span>
+  <button type="button" id="langBtn" aria-keyshortcuts="L">
+    <span class="code" id="langCode">ES</span>
+    <span class="tip mono"><span id="langTip">Español</span><kbd>L</kbd></span>
+  </button>
+  <button type="button" class="theme-btn" id="themeBtn" aria-keyshortcuts="T">
+    <svg class="moon" viewBox="0 0 24 24"><path d="M12.3 3a8.6 8.6 0 108.7 11.2A7 7 0 0112.3 3z"/></svg>
+    <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M11 1.5h2v3h-2zM11 19.5h2v3h-2zM1.5 11h3v2h-3zM19.5 11h3v2h-3zM4.2 5.6l1.4-1.4 2.1 2.1-1.4 1.4zM16.3 17.7l1.4-1.4 2.1 2.1-1.4 1.4zM4.2 18.4l2.1-2.1 1.4 1.4-2.1 2.1zM16.3 6.3l2.1-2.1 1.4 1.4-2.1 2.1z"/></svg>
+    <span class="tip mono"><span id="themeTip">Light mode</span><kbd>T</kbd></span>
+  </button>
+</nav>
+
+<script>
+  (() => {
+    const root = document.documentElement, meta = document.querySelector('meta[name="theme-color"]');
+    const langBtn = document.getElementById('langBtn'), themeBtn = document.getElementById('themeBtn');
+    const es = () => root.dataset.lang === 'es';
+    const save = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+    const sync = () => {
+      document.getElementById('langCode').textContent = es() ? 'EN' : 'ES';
+      document.getElementById('langTip').textContent = es() ? 'English' : 'Español';
+      langBtn.setAttribute('aria-label', es() ? 'Switch to English' : 'Cambiar a español');
+      const toLight = root.dataset.theme !== 'light';
+      document.getElementById('themeTip').textContent = es() ? (toLight ? 'Modo claro' : 'Modo oscuro') : (toLight ? 'Light mode' : 'Dark mode');
+      themeBtn.setAttribute('aria-label', document.getElementById('themeTip').textContent);
+      meta.content = root.dataset.theme === 'light' ? '#f2ebdd' : '#000000';
+    };
+    const toggleLang = () => { const l = es() ? 'en' : 'es'; root.dataset.lang = l; root.lang = l; save('lang', l); sync(); };
+    const toggleTheme = () => {
+      const apply = () => { root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light'; save('theme', root.dataset.theme); sync(); };
+      if (document.startViewTransition) return document.startViewTransition(apply);
+      root.classList.add('theme-fade'); apply(); setTimeout(() => root.classList.remove('theme-fade'), 400);
+    };
+    langBtn.addEventListener('click', toggleLang);
+    themeBtn.addEventListener('click', toggleTheme);
+    addEventListener('keydown', e => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.target.closest('input, textarea, [contenteditable]')) return;
+      const k = e.key.toLowerCase();
+      if (k === 'l') toggleLang(); else if (k === 't') toggleTheme();
+    });
+    sync();
+  })();
+
+  // Phones: hide the dock while scrolling down, bring it back on scroll up
+  (() => {
+    const dock = document.querySelector('.dock'), narrow = matchMedia('(max-width: 840px)');
+    let lastY = scrollY;
+    addEventListener('scroll', () => {
+      const y = scrollY;
+      if (narrow.matches && Math.abs(y - lastY) > 6) dock.classList.toggle('away', y > lastY && y > 80);
+      lastY = y;
+    }, { passive: true });
+  })();
+</script>
+</body>
+</html>
